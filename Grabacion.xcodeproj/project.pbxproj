@@ -1,0 +1,420 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		046E490B09DA1714009141B7 /* VideoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB4C52ED3D4C40168204157 /* VideoModel.swift */; };
+		0ABA34A5EEA2F21D89FB3A12 /* Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D29870E9A5B2635B81D1F4E /* Live.swift */; };
+		15C0DDBAE97BCFFCFF10ACE4 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80831353765C12BC8480F4B7 /* Capture.swift */; };
+		28B37DDB277BDB7025E526EC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5C2D5C125A8C98334A1DA805 /* Assets.xcassets */; };
+		29AC083A87DF7D501C687084 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC1B4549D5676268B54C20B6 /* SettingsView.swift */; };
+		3574872CF7761885C4B7C482 /* Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB63FECCAA83078852682C4 /* Camera.swift */; };
+		5D90378D69457712A58BFAB4 /* GrabacionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DF440E6B5E3174633B0C72C /* GrabacionApp.swift */; };
+		66A9A3E7F4C88F2DE7460A07 /* VideoRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78E9BC250878F17B909173EF /* VideoRecorder.swift */; };
+		71E660464CD2D60F2E465931 /* LiveModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25E81650F3AAA3B3D9C299E /* LiveModel.swift */; };
+		7A61290C8182159BF5D7EF53 /* RTMPHaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = 823B4A200CE82C13ACCD134F /* RTMPHaishinKit */; };
+		883174B669913C38BE263E8B /* GrabacionCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8C5F7BBDFFF74C5DB51F8DD0 /* GrabacionCore */; };
+		88461C6297693A8D17AC969A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD76E9761722F8160D58DE03 /* Theme.swift */; };
+		B992E194863024080A8B26C0 /* LiveViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52B3CCD2B615443ACDA4A25 /* LiveViews.swift */; };
+		CD02F6028F73FCF279CD1DF4 /* RecorderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F414F152D2A85E6D518CFE /* RecorderModel.swift */; };
+		F3A94B6C310C54CA672780CB /* HaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = 744B3C2979908BFA6F807881 /* HaishinKit */; };
+		F62A620AD2BDA5D707F63E65 /* RecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FD4B37E774D62B55305E7A /* RecorderView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2D29870E9A5B2635B81D1F4E /* Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Live.swift; sourceTree = "<group>"; };
+		2DF440E6B5E3174633B0C72C /* GrabacionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrabacionApp.swift; sourceTree = "<group>"; };
+		3DB4C52ED3D4C40168204157 /* VideoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoModel.swift; sourceTree = "<group>"; };
+		5C2D5C125A8C98334A1DA805 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		78E9BC250878F17B909173EF /* VideoRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoRecorder.swift; sourceTree = "<group>"; };
+		80831353765C12BC8480F4B7 /* Capture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture.swift; sourceTree = "<group>"; };
+		842774069EFA7DD0354FF876 /* Grabacion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Grabacion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9AB63FECCAA83078852682C4 /* Camera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camera.swift; sourceTree = "<group>"; };
+		BD76E9761722F8160D58DE03 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C52B3CCD2B615443ACDA4A25 /* LiveViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveViews.swift; sourceTree = "<group>"; };
+		D8DAD09BAA7D41ED1A7C59E7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E25E81650F3AAA3B3D9C299E /* LiveModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveModel.swift; sourceTree = "<group>"; };
+		E8F414F152D2A85E6D518CFE /* RecorderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderModel.swift; sourceTree = "<group>"; };
+		F5FD4B37E774D62B55305E7A /* RecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderView.swift; sourceTree = "<group>"; };
+		FC1B4549D5676268B54C20B6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		FD19ECD70B93835346774236 /* GrabacionKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrabacionKit; path = GrabacionKit; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		13341CC8362FBCB84391604B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				883174B669913C38BE263E8B /* GrabacionCore in Frameworks */,
+				F3A94B6C310C54CA672780CB /* HaishinKit in Frameworks */,
+				7A61290C8182159BF5D7EF53 /* RTMPHaishinKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1A0DF75C71DA9196C96B5E8E /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				FD19ECD70B93835346774236 /* GrabacionKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		3694594D9F2304A3D1EAEF56 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				842774069EFA7DD0354FF876 /* Grabacion.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B192EE07EB39C68F32823681 = {
+			isa = PBXGroup;
+			children = (
+				E93CDA9F89988B2CB87A1E14 /* Grabacion */,
+				1A0DF75C71DA9196C96B5E8E /* Packages */,
+				3694594D9F2304A3D1EAEF56 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E93CDA9F89988B2CB87A1E14 /* Grabacion */ = {
+			isa = PBXGroup;
+			children = (
+				5C2D5C125A8C98334A1DA805 /* Assets.xcassets */,
+				9AB63FECCAA83078852682C4 /* Camera.swift */,
+				80831353765C12BC8480F4B7 /* Capture.swift */,
+				2DF440E6B5E3174633B0C72C /* GrabacionApp.swift */,
+				D8DAD09BAA7D41ED1A7C59E7 /* Info.plist */,
+				2D29870E9A5B2635B81D1F4E /* Live.swift */,
+				E25E81650F3AAA3B3D9C299E /* LiveModel.swift */,
+				C52B3CCD2B615443ACDA4A25 /* LiveViews.swift */,
+				E8F414F152D2A85E6D518CFE /* RecorderModel.swift */,
+				F5FD4B37E774D62B55305E7A /* RecorderView.swift */,
+				FC1B4549D5676268B54C20B6 /* SettingsView.swift */,
+				BD76E9761722F8160D58DE03 /* Theme.swift */,
+				3DB4C52ED3D4C40168204157 /* VideoModel.swift */,
+				78E9BC250878F17B909173EF /* VideoRecorder.swift */,
+			);
+			path = Grabacion;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CFA094BBCB617EFCE531BAED /* Grabacion */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D17599678A88E73C1D9C6FA /* Build configuration list for PBXNativeTarget "Grabacion" */;
+			buildPhases = (
+				08D5D767BD82B93FA70E8DF6 /* Sources */,
+				0CBCA77881D3398DDC30CD86 /* Resources */,
+				13341CC8362FBCB84391604B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Grabacion;
+			packageProductDependencies = (
+				8C5F7BBDFFF74C5DB51F8DD0 /* GrabacionCore */,
+				744B3C2979908BFA6F807881 /* HaishinKit */,
+				823B4A200CE82C13ACCD134F /* RTMPHaishinKit */,
+			);
+			productName = Grabacion;
+			productReference = 842774069EFA7DD0354FF876 /* Grabacion.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		27A50C7984BE16C05D6E0435 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					CFA094BBCB617EFCE531BAED = {
+						DevelopmentTeam = 26FK2RH8F9;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 91C2FBAF658DF640B752B84B /* Build configuration list for PBXProject "Grabacion" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B192EE07EB39C68F32823681;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8633B854F277FF426A6E5125 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */,
+				7C3B63620CDDDA60E7060ECF /* XCLocalSwiftPackageReference "GrabacionKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3694594D9F2304A3D1EAEF56 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CFA094BBCB617EFCE531BAED /* Grabacion */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0CBCA77881D3398DDC30CD86 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				28B37DDB277BDB7025E526EC /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		08D5D767BD82B93FA70E8DF6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3574872CF7761885C4B7C482 /* Camera.swift in Sources */,
+				15C0DDBAE97BCFFCFF10ACE4 /* Capture.swift in Sources */,
+				5D90378D69457712A58BFAB4 /* GrabacionApp.swift in Sources */,
+				0ABA34A5EEA2F21D89FB3A12 /* Live.swift in Sources */,
+				71E660464CD2D60F2E465931 /* LiveModel.swift in Sources */,
+				B992E194863024080A8B26C0 /* LiveViews.swift in Sources */,
+				CD02F6028F73FCF279CD1DF4 /* RecorderModel.swift in Sources */,
+				F62A620AD2BDA5D707F63E65 /* RecorderView.swift in Sources */,
+				29AC083A87DF7D501C687084 /* SettingsView.swift in Sources */,
+				88461C6297693A8D17AC969A /* Theme.swift in Sources */,
+				046E490B09DA1714009141B7 /* VideoModel.swift in Sources */,
+				66A9A3E7F4C88F2DE7460A07 /* VideoRecorder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0399A630AA9BCB90DA2C7C21 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Grabacion/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.hilary.grabacion;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6BA87A4195FC37FA6C1C8674 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 26FK2RH8F9;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		C1363986930CD5E17D146737 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 26FK2RH8F9;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		DF86C7D0CE606585D1BC2381 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Grabacion/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.hilary.grabacion;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7D17599678A88E73C1D9C6FA /* Build configuration list for PBXNativeTarget "Grabacion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DF86C7D0CE606585D1BC2381 /* Debug */,
+				0399A630AA9BCB90DA2C7C21 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		91C2FBAF658DF640B752B84B /* Build configuration list for PBXProject "Grabacion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6BA87A4195FC37FA6C1C8674 /* Debug */,
+				C1363986930CD5E17D146737 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7C3B63620CDDDA60E7060ECF /* XCLocalSwiftPackageReference "GrabacionKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = GrabacionKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8633B854F277FF426A6E5125 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/HaishinKit/HaishinKit.swift";
+			requirement = {
+				kind = exactVersion;
+				version = 2.3.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		744B3C2979908BFA6F807881 /* HaishinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8633B854F277FF426A6E5125 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
+			productName = HaishinKit;
+		};
+		823B4A200CE82C13ACCD134F /* RTMPHaishinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8633B854F277FF426A6E5125 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
+			productName = RTMPHaishinKit;
+		};
+		8C5F7BBDFFF74C5DB51F8DD0 /* GrabacionCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = GrabacionCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 27A50C7984BE16C05D6E0435 /* Project object */;
+}
