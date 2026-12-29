@@ -19,6 +19,8 @@ public struct SignalChain: Sendable {
     private var measurement: (frames: Int, peak: Double)?
     private var readings = Readings()
 
+    /// What came out in the last seconds.
+    public var history: LevelHistory
     public var gainDb: Double
     public var limiterEnabled: Bool {
         didSet { if !limiterEnabled { limiter.reset() } }
@@ -29,6 +31,7 @@ public struct SignalChain: Sendable {
         self.gainDb = gainDb
         self.limiterEnabled = limiterEnabled
         limiter = Limiter(sampleRate: sampleRate)
+        history = LevelHistory(sampleRate: sampleRate)
         appliedGain = dbToLinear(gainDb)
     }
 
@@ -49,6 +52,7 @@ public struct SignalChain: Sendable {
         applyGain(&block, frames)
         if limiterEnabled { readings.reductionDb = max(readings.reductionDb, limiter.process(&block)) }
         _ = Self.track(&readings.output, block)
+        history.append(block)
         readings.rms = blockRms(block)
         return measured
     }

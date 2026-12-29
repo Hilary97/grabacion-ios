@@ -23,6 +23,12 @@ public func roughTime(_ seconds: Double) -> String {
     return minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(minutes % 60) min"
 }
 
+public func savedText(bytes: Int) -> String { "\(bytes / 1_048_576) MB guardados" }
+
+public func sendingText(bytesPerSecond: Int) -> String {
+    "Enviando \(oneDecimal(Double(bytesPerSecond) * 8 / 1_000_000)) Mbps"
+}
+
 extension WavFormat {
     public var rateText: String {
         sampleRate % 1000 == 0 ? "\(sampleRate / 1000) kHz" : "\(oneDecimal(Double(sampleRate) / 1000)) kHz"

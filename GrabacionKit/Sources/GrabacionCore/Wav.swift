@@ -66,6 +66,8 @@ public final class WavWriter {
         try handle.seekToEnd()
     }
 
+    public var bytesWritten: Int { headerBytes + framesWritten * format.bytesPerFrame }
+
     public var isFull: Bool { framesWritten >= maxFrames }
 
     /// Interleaves and writes the block, up to the frames that fit.

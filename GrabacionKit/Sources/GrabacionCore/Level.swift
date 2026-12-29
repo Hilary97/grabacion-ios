@@ -31,6 +31,9 @@ public func meterPosition(_ db: Double) -> Double {
     return db < -24 ? (db + 60) / 36 * 0.4 : 0.4 + (db + 24) / 24 * 0.6
 }
 
+/// A linear peak louder than the zone where the level should be.
+public func isAboveGoodZone(_ peak: Double) -> Bool { linearToDb(peak) > zoneHighDb }
+
 public struct LevelStatus: Equatable, Sendable {
     public enum Kind: Sendable { case silent, low, good, high }
 
