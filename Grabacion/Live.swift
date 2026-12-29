@@ -35,6 +35,8 @@ struct LiveStatus: Equatable, Sendable {
     var weak = false
     /// No camera frames are arriving: viewers see a still picture.
     var videoStalled = false
+    /// As the library measured it in the last second; nil until it reports.
+    var sentBytesPerSecond: Int?
 }
 
 struct LiveSettings: Sendable {
@@ -367,6 +369,7 @@ actor LiveStreamer {
         var next = status
         next.videoStalled = now - lastFrameAt > 2
         next.weak = publishing && rate.isWeak
+        if !publishing { next.sentBytesPerSecond = nil }
         update(next)
         guard publishing else { return }
         if start == nil, now - publishedAt > 1 {
@@ -393,6 +396,9 @@ actor LiveStreamer {
     private func network(queued: Int, sent: Int) async {
         guard publishing, let stream else { return }
         lastReport = Self.now()
+        var next = status
+        next.sentBytesPerSecond = sent
+        update(next)
         let before = rate.bitRate
         rate.update(queuedBytes: queued, sentBytesPerSecond: sent)
         if rate.stalled { return drop(.lost) }
@@ -450,6 +456,7 @@ actor LiveStreamer {
     private func emit(_ state: LiveState) {
         var next = status
         next.state = state
+        if state != .live { next.sentBytesPerSecond = nil }
         update(next)
     }
 

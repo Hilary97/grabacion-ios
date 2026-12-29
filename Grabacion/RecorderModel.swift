@@ -61,6 +61,8 @@ struct LiveView: Equatable {
     var reductionDb = 0.0
     var status = LevelStatus(.silent, "Sin entrada", "Conectá la consola para ver el nivel.")
     var recordedSeconds = 0.0
+    /// Bytes of the current take already in its file.
+    var savedBytes = 0
 }
 
 @MainActor
@@ -85,6 +87,11 @@ final class RecorderModel {
     private(set) var limiterEnabled = true
     private(set) var measureLeft: Int?
     private(set) var live = LiveView()
+    /// Peaks of the last 30 s, oldest first. Apart from `live`: it changes less often.
+    private(set) var history: [Float] = []
+    private var historyTotal = 0
+    /// What fits in the free space while nothing is being recorded; nil when unknown.
+    private(set) var idleRoom: Double?
     /// Longest take that fits in the free space, set when it starts.
     private(set) var maxSeconds = 0.0
     private(set) var take: Take?
@@ -110,6 +117,16 @@ final class RecorderModel {
     private var lastFrame: TimeInterval = 0
     private let folder = privateFolder("takes")
     private var spaceWatch: Task<Void, Never>?
+
+    /// Seconds of audio or video that still fit; nil when unknown.
+    var roomSeconds: Double? {
+        guard recording else { return idleRoom }
+        return maxSeconds > 0 ? max(0, maxSeconds - live.recordedSeconds) : nil
+    }
+
+    /// The level advice and the usual hints need no line of their own.
+    var notice: String? { [readyHintText, connectHintText].contains(recordHint) ? nil : recordHint }
+    var measureNotice: String? { autoHint == autoHintText ? nil : autoHint }
 
     /// Never falls back to the phone mic: that one has to be picked by hand.
     var selected: AudioInput? {
@@ -212,6 +229,8 @@ final class RecorderModel {
         autoHint = autoHintText
         warning = nil
         live = LiveView()
+        history = []
+        historyTotal = 0
         refreshInputs()
     }
 
@@ -443,7 +462,14 @@ final class RecorderModel {
         let now = ProcessInfo.processInfo.systemUptime
         let dt = min(0.1, now - lastFrame)
         lastFrame = now
-        let (readings, measuring) = capture.withChain { ($0.drain(), $0.measureSecondsLeft) }
+        let seen = historyTotal
+        let (readings, measuring, total, peaks) = capture.withChain {
+            ($0.drain(), $0.measureSecondsLeft, $0.history.total, $0.history.total == seen ? nil : $0.history.peaks)
+        }
+        if let peaks {
+            history = peaks
+            historyTotal = total
+        }
         // A finished measurement stays on screen until didMeasure reports it.
         if let measuring, measureLeft != nil, measuring != measureLeft { measureLeft = measuring }
         var next = live
@@ -457,6 +483,7 @@ final class RecorderModel {
         )
         if recording {
             next.recordedSeconds = mode == .video ? video.elapsed : Double(capture.framesRecorded) / capture.sampleRate
+            next.savedBytes = capture.bytesRecorded
         }
         live = next
     }
@@ -476,14 +503,32 @@ final class RecorderModel {
             return
         }
         let format = WavFormat(sampleRate: Int(capture.sampleRate), channels: capture.channels, bitDepth: bitDepth)
-        let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            .volumeAvailableCapacityForImportantUsage
-        let frames = min(format.maxFrames, free.map { Int($0) / format.bytesPerFrame } ?? format.maxFrames)
+        let frames = min(format.maxFrames, freeBytes().map { $0 / format.bytesPerFrame } ?? format.maxFrames)
         maxSeconds = Double(frames) / capture.sampleRate
         live.recordedSeconds = 0
+        live.savedBytes = 0
         recording = true
         UIApplication.shared.isIdleTimerDisabled = true
         recordHint = "Grabando \(bitDepth)-bit, \(format.rateText), \(format.channelsText)"
+    }
+
+    private func freeBytes() -> Int? {
+        // A new URL each time: it caches what it read.
+        let url = URL(filePath: folder.path)
+        let free = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+            .volumeAvailableCapacityForImportantUsage
+        return free.map { Int($0) }
+    }
+
+    func updateRoom() {
+        if mode == .video {
+            idleRoom = video.secondsLeft()
+        } else if let capture, connection == .on {
+            let format = WavFormat(sampleRate: Int(capture.sampleRate), channels: capture.channels, bitDepth: bitDepth)
+            idleRoom = freeBytes().map { Double(min(format.maxFrames, $0 / format.bytesPerFrame)) / capture.sampleRate }
+        } else {
+            idleRoom = nil
+        }
     }
 
     func stopRecording() {

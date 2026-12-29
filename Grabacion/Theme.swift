@@ -21,7 +21,7 @@ extension Color {
 }
 
 struct PadStyle: ButtonStyle {
-    enum Role { case normal, primary, record }
+    enum Role { case normal, primary, record, stop }
 
     var role = Role.normal
     var fill = false
@@ -32,6 +32,7 @@ struct PadStyle: ButtonStyle {
         case .normal: (.padFill, .ink)
         case .primary: (.stripLabel, .stripInk)
         case .record: (.levelRed, .well)
+        case .stop: (.ink, .well)
         }
         configuration.label
             .font(.callout.weight(.semibold))

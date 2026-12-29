@@ -160,6 +160,8 @@ final class Capture: @unchecked Sendable {
 
     var framesRecorded: Int { lock.withLock { writer?.framesWritten ?? 0 } }
 
+    var bytesRecorded: Int { lock.withLock { writer?.bytesWritten ?? 0 } }
+
     /// The processed audio also goes there until it is set to nil.
     func feed(_ next: (any AudioSink)?) { lock.withLock { sink = next } }
 
@@ -169,6 +171,8 @@ final class Capture: @unchecked Sendable {
         lock.withLock {
             finished = nil
             writer = next
+            // From here on the waveform is the take.
+            chain.history.reset()
         }
     }
 

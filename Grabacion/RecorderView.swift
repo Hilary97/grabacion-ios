@@ -1,115 +1,170 @@
 import GrabacionCore
 import SwiftUI
 
+/// The panels one tap away from the viewfinder.
+enum Panel: String, Identifiable {
+    case settings, controls, take, video, broadcast
+    var id: Self { self }
+}
+
 struct RecorderView: View {
     let model: RecorderModel
-    @State private var showSettings = false
-    @State private var exporting = false
+    @State private var panel: Panel?
     @State private var saved: Take?
     @Environment(\.scenePhase) private var scenePhase
 
-    private var isLive: Bool { model.connection == .on && scenePhase == .active }
+    private var metering: Bool { model.connection == .on && scenePhase == .active }
+    /// Their orientation is fixed when they start.
+    private var holdsOrientation: Bool { model.broadcast.active || model.recording && model.mode == .video }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-            Picker("Modo", selection: Binding(get: { model.mode }, set: { model.setMode($0) })) {
-                Text("Audio").tag(RecorderModel.Mode.audio)
-                Text("Video").tag(RecorderModel.Mode.video)
-                Text("En vivo").tag(RecorderModel.Mode.live)
+        // Not a Group: its modifiers would start over each time the content changes.
+        ZStack {
+            if model.connection == .on || model.busy {
+                ViewfinderView(model: model, saved: saved) { panel = $0 }
+            } else {
+                setup
             }
-            .pickerStyle(.segmented)
-            .disabled(model.busy)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 10)
-            ScrollViewReader { scroll in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        SourceSection(model: model)
-                        if model.mode != .audio {
-                            PreviewSection(model: model)
-                            MetersSection(live: model.live, compact: true)
-                            verdict
-                            VideoGainSection(model: model)
-                            if model.mode == .live {
-                                if !model.broadcast.active { BroadcastSection(live: model.broadcast) }
-                            } else if let file = model.video.last {
-                                VideoSection(model: model, file: file)
-                            }
-                        } else {
-                            MetersSection(live: model.live)
-                            verdict
-                            GainSection(model: model)
-                            if let take = model.take {
-                                TakeSection(model: model, take: take, saved: saved == take) { exporting = true }
-                                    .id("take")
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 16)
-                }
-                .onChange(of: model.take) {
-                    // Not when it is restored at launch, nor when the input was lost.
-                    guard model.connection == .on, model.mode == .audio else { return }
-                    withAnimation { scroll.scrollTo("take", anchor: .bottom) }
-                }
-            }
-            if model.mode == .live { LiveBar(model: model) } else { TransportBar(model: model) }
         }
-        .background(Color.panel)
+        .background(Color.panel.ignoresSafeArea())
         .foregroundStyle(Color.ink)
-        .sheet(isPresented: $showSettings) { SettingsView(model: model) }
-        .sheet(isPresented: $exporting) {
-            if let take = model.take { ExportPicker(url: take.url) { saved = take }.ignoresSafeArea() }
-        }
-        .task(id: isLive) {
-            while isLive, !Task.isCancelled {
+        .sheet(item: $panel) { sheet($0) }
+        .task(id: metering) {
+            while metering, !Task.isCancelled {
                 model.updateMeters()
                 try? await Task.sleep(for: .milliseconds(33))
             }
         }
+        .task(id: "\(model.mode) \(metering) \(model.recording) \(model.bitDepth)") {
+            while !Task.isCancelled {
+                if !model.busy { model.updateRoom() }
+                try? await Task.sleep(for: .seconds(5))
+            }
+        }
+        .onChange(of: holdsOrientation) { OrientationDelegate.hold(holdsOrientation) }
     }
 
-    private var state: (String, Color) {
-        if model.broadcast.active { return model.broadcast.headline }
-        if model.interrupted { return ("En pausa", .levelAmber) }
-        if model.recording { return ("Grabando", .levelRed) }
-        return switch model.connection {
-        case .on: ("Listo", .levelGreen)
-        case .connecting: ("Conectando…", .muted)
-        case .off: ("Sin entrada", .muted)
+    @ViewBuilder
+    private func sheet(_ panel: Panel) -> some View {
+        switch panel {
+        case .settings: SettingsView(model: model)
+        case .controls: PanelSheet(title: "Controles") { ControlsPanel(model: model) }
+        case .take:
+            PanelSheet(title: "Audio") {
+                if let take = model.take { TakeBlock(model: model, take: take, saved: $saved) }
+            }
+        case .video:
+            PanelSheet(title: "Video") {
+                if let file = model.video.last { VideoSection(model: model, file: file) }
+            }
+        case .broadcast: PanelSheet(title: "En vivo") { BroadcastSection(live: model.broadcast) }
         }
     }
 
-    private var topBar: some View {
-        HStack {
-            Text("Grabación USB").font(.headline)
-            Spacer()
-            Text(state.0).font(.subheadline.weight(.semibold)).foregroundStyle(state.1)
-            Button("Ajustes") { showSettings = true }.frame(minHeight: 44).padding(.leading, 8)
+    /// Nothing connected and nothing running: how to connect, and what was left from before.
+    private var setup: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Grabación USB").font(.headline)
+                Spacer()
+                Text(model.connection == .connecting ? "Conectando" : "Sin entrada")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Color.muted)
+                Button("Ajustes") { panel = .settings }.frame(minHeight: 44).padding(.leading, 8)
+            }
+            .padding(.horizontal, 16)
+            ModePicker(model: model).padding(.horizontal, 16).padding(.bottom, 10)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    SourceSection(model: model)
+                    switch model.mode {
+                    case .audio:
+                        if let take = model.take { TakeBlock(model: model, take: take, saved: $saved) }
+                    case .video:
+                        PreviewSection(model: model)
+                        if let file = model.video.last { VideoSection(model: model, file: file) }
+                    case .live:
+                        PreviewSection(model: model)
+                        BroadcastSection(live: model.broadcast)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
+            }
         }
-        .padding(.horizontal, 16)
     }
+}
 
-    private var verdict: some View {
-        let status = model.live.status
+struct ModePicker: View {
+    let model: RecorderModel
+
+    var body: some View {
+        Picker("Modo", selection: Binding(get: { model.mode }, set: { model.setMode($0) })) {
+            Text("Audio").tag(RecorderModel.Mode.audio)
+            Text("Video").tag(RecorderModel.Mode.video)
+            Text("En vivo").tag(RecorderModel.Mode.live)
+        }
+        .pickerStyle(.segmented)
+        .disabled(model.busy)
+    }
+}
+
+private struct PanelSheet<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) { content }.padding(16)
+            }
+            .background(Color.panel)
+            .foregroundStyle(Color.ink)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Cerrar") { dismiss() } }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// The input, both meters and the fine gain controls.
+private struct ControlsPanel: View {
+    let model: RecorderModel
+
+    var body: some View {
+        if model.connection == .on {
+            SourceSection(model: model)
+        }
+        MetersSection(live: model.live)
+        VerdictView(status: model.live.status)
+        GainStepper(model: model)
+        GainSection(model: model)
+        Toggle(isOn: Binding(get: { model.limiterEnabled }, set: { model.changeLimiter($0) })) {
+            Text("Limitador: evita que la grabación pase de −1 dB")
+        }
+    }
+}
+
+struct VerdictView: View {
+    let status: LevelStatus
+
+    var body: some View {
         let color: Color = switch status.kind {
-        case .silent: .muted
         case .low: .levelAmber
         case .good: .levelGreen
-        case .high: .levelRed
+        case .silent, .high: .levelRed
         }
-        return VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(status.label).font(.title3.bold()).foregroundStyle(color)
             Text(status.advice).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 66, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
         .accessibilityElement(children: .combine)
     }
 }
 
-private struct SourceSection: View {
+struct SourceSection: View {
     let model: RecorderModel
 
     var body: some View {
@@ -133,17 +188,19 @@ private struct SourceSection: View {
                 .disabled(model.selected == nil || model.connection == .connecting)
             }
             if let warning = model.warning { Warning(warning) }
+            if model.connection != .on {
+                if let notice = model.notice { Hint(notice) }
+                if model.mode == .live, let message = model.broadcast.message { Hint(message) }
+            }
         }
     }
 }
 
 private struct MetersSection: View {
     let live: LiveView
-    var compact = false
 
-    private var wellHeight: Double { compact ? 56 : 150 }
-    /// The short meters have no room for the scale.
-    private var marks: [Int] { compact ? [] : [0, -6, -12, -24, -40, -60] }
+    private let wellHeight = 150.0
+    private let marks = [0, -6, -12, -24, -40, -60]
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -188,7 +245,7 @@ private struct MetersSection: View {
     }
 }
 
-private struct Bar: View {
+struct Bar: View {
     let level: Double
     let hold: Double
 
@@ -225,7 +282,6 @@ private struct GainSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            GainStepper(model: model)
             Slider(value: Binding(get: { model.gainDb }, set: { model.changeGain($0) }), in: gainRange, step: 0.5) {
                 Text("Ganancia")
             }
@@ -262,25 +318,45 @@ private struct GainSection: View {
     }
 }
 
-private struct GainStepper: View {
+struct GainStepper: View {
     let model: RecorderModel
+    /// Tapping the value, when it leads somewhere.
+    var onValue: (() -> Void)?
 
     var body: some View {
-        HStack {
-            Button { model.changeGain(model.gainDb - 1) } label: { Text("−").frame(minWidth: 32) }
-                .buttonStyle(.pad()).accessibilityLabel("Bajar 1 dB")
-            VStack(spacing: 0) {
-                Text("Ganancia").font(.subheadline).foregroundStyle(Color.muted)
-                Text(gainText(model.gainDb)).font(.title2.bold()).monospacedDigit()
+        HStack(spacing: 6) {
+            step("−", -1, "Bajar 1 dB")
+            Button { onValue?() } label: {
+                VStack(spacing: 0) {
+                    Text("Ganancia").font(.subheadline).foregroundStyle(Color.muted)
+                    Text(gainText(model.gainDb)).font(.title2.bold()).monospacedDigit()
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .contentShape(.rect)
             }
-            .frame(maxWidth: .infinity)
-            Button { model.changeGain(model.gainDb + 1) } label: { Text("+").frame(minWidth: 32) }
-                .buttonStyle(.pad()).accessibilityLabel("Subir 1 dB")
+            .buttonStyle(.plain)
+            .allowsHitTesting(onValue != nil)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Ganancia")
+            .accessibilityValue(gainText(model.gainDb))
+            .accessibilityHint(onValue == nil ? "" : "Abre los controles")
+            .accessibilityRemoveTraits(onValue == nil ? .isButton : [])
+            step("+", 1, "Subir 1 dB")
         }
+    }
+
+    private func step(_ sign: String, _ db: Double, _ label: String) -> some View {
+        Button { model.changeGain(model.gainDb + db) } label: {
+            Text(sign).font(.title).frame(minWidth: 32, minHeight: 56)
+        }
+        .buttonStyle(.pad())
+        .accessibilityLabel(label)
     }
 }
 
-private struct MeasureButton: View {
+struct MeasureButton: View {
     let model: RecorderModel
 
     var body: some View {
@@ -290,27 +366,12 @@ private struct MeasureButton: View {
     }
 }
 
-private struct VideoGainSection: View {
-    let model: RecorderModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            GainStepper(model: model)
-            if model.gainDb > highGainDb {
-                Warning("Con tanta ganancia también sube el ruido. Si podés, subí el nivel en la consola.")
-            }
-            MeasureButton(model: model)
-            Hint(model.autoHint)
-        }
-    }
-}
-
 private struct PreviewSection: View {
     let model: RecorderModel
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            CameraPreview(session: model.video.camera.session)
+            CameraPreview(session: model.video.camera.session, ready: model.video.cameraReady, front: model.video.front)
                 .accessibilityLabel("Vista de la cámara")
             if let problem = model.video.cameraProblem {
                 Warning(problem).padding(16).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -350,6 +411,20 @@ private struct VideoSection: View {
     }
 }
 
+private struct TakeBlock: View {
+    let model: RecorderModel
+    let take: Take
+    @Binding var saved: Take?
+    @State private var exporting = false
+
+    var body: some View {
+        TakeSection(model: model, take: take, saved: saved == take) { exporting = true }
+            .sheet(isPresented: $exporting) {
+                ExportPicker(url: take.url) { saved = take }.ignoresSafeArea()
+            }
+    }
+}
+
 private struct TakeSection: View {
     let model: RecorderModel
     let take: Take
@@ -379,38 +454,6 @@ private struct TakeSection: View {
             Hint(saved ? "Guardada en Archivos." : "Guardala o compartila antes de grabar otra: la próxima toma la reemplaza.")
         }
         .disabled(model.recording)
-    }
-}
-
-private struct TransportBar: View {
-    let model: RecorderModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                Text(timeText(model.live.recordedSeconds)).font(.title.bold()).monospacedDigit()
-                if model.recording {
-                    Text("Queda espacio para \(roughTime(model.maxSeconds - model.live.recordedSeconds))")
-                        .font(.footnote).foregroundStyle(Color.muted)
-                }
-                Spacer(minLength: 0)
-                if model.recording {
-                    Button { model.stopRecording() } label: { Text("Detener").frame(minWidth: 108) }
-                        .buttonStyle(.pad())
-                } else {
-                    Button { model.startRecording() } label: { Text("Grabar").frame(minWidth: 108) }
-                        .buttonStyle(.pad(.record))
-                        .disabled(
-                            model.connection != .on || model.interrupted
-                                || model.mode == .video && (!model.video.cameraReady || model.video.busy)
-                        )
-                }
-            }
-            Hint(model.recordHint)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Color.well.ignoresSafeArea(edges: .bottom))
     }
 }
 

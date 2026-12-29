@@ -163,20 +163,56 @@ final class Camera: NSObject, @unchecked Sendable, AVCaptureVideoDataOutputSampl
     }
 }
 
+/// Upright in every interface orientation. Only the preview: what is recorded or streamed
+/// takes its angle from how the phone is held, above.
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    /// The preview connection is new after the session opens or changes camera.
+    var ready = false
+    var front = false
 
     final class LayerView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+        var preview: AVCaptureVideoPreviewLayer? { layer as? AVCaptureVideoPreviewLayer }
+        private var observation: NSKeyValueObservation?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            // Turning from one landscape to the other changes no size: the scene has to tell.
+            observation = window?.windowScene?.observe(\.effectiveGeometry) { [weak self] _, _ in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.turn() } }
+            }
+            turn()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            turn()
+        }
+
+        func turn() {
+            guard let orientation = window?.windowScene?.interfaceOrientation, let connection = preview?.connection
+            else { return }
+            let front = connection.inputPorts.first?.sourceDevicePosition == .front
+            // Front and back mirror each other sideways.
+            let angle: CGFloat = switch orientation {
+            case .landscapeRight: front ? 180 : 0
+            case .landscapeLeft: front ? 0 : 180
+            case .portraitUpsideDown: 270
+            default: 90
+            }
+            if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+        }
     }
 
     func makeUIView(context: Context) -> LayerView {
         let view = LayerView()
-        let layer = view.layer as? AVCaptureVideoPreviewLayer
-        layer?.session = session
-        layer?.videoGravity = .resizeAspect
+        view.preview?.session = session
         return view
     }
 
-    func updateUIView(_ view: LayerView, context: Context) {}
+    func updateUIView(_ view: LayerView, context: Context) {
+        view.preview?.videoGravity = .resizeAspect
+        view.turn()
+    }
 }

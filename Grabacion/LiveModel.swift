@@ -107,8 +107,8 @@ final class LiveModel {
     var headline: (String, Color) {
         switch status?.state {
         case .live: ("En vivo", .levelRed)
-        case .reconnecting: ("Reconectando…", .levelAmber)
-        default: ("Conectando…", .muted)
+        case .reconnecting: ("Reconectando", .levelAmber)
+        default: ("Conectando", .muted)
         }
     }
 

@@ -4,6 +4,10 @@ App nativa en SwiftUI que graba en WAV la salida USB de una consola. Hermana de 
 de la versión web, que viven en `~/Apps-web/app-grabacion`.
 
 - Pide a iOS la entrada USB y comprueba cuál quedó abierta. **Nunca pasa sola al micrófono.**
+- Con la entrada conectada la pantalla es un **visor**: la onda de los últimos 30 s (o la cámara),
+  el medidor de lo que sale, el estado con el tiempo y la prueba de que se está guardando o
+  enviando. Abajo, siempre a mano, el nivel, la ganancia y el botón principal. Se usa vertical u
+  horizontal. Ver [La pantalla](#la-pantalla).
 - Medidores de consola y de grabación, ganancia de −12 a +36 dB, ajuste automático y limitador.
 - La toma sigue hasta tocar **Detener**, también con la pantalla bloqueada o con otra app adelante.
 - Una llamada pausa la toma y después continúa en el mismo archivo.
@@ -13,6 +17,17 @@ de la versión web, que viven en `~/Apps-web/app-grabacion`.
   Solo el modo **Audio** graba en segundo plano.
 - Modo **En vivo**: transmite por RTMPS (Facebook u otro servidor) la cámara con el audio de la
   consola, ya con ganancia y limitador. Ver [Transmitir](#transmitir).
+
+## La pantalla
+
+- Arriba: **Listo**, **Grabando**, **En vivo**, **Conectando**, **Reconectando** o **En pausa**, y a la
+  derecha los MB ya escritos y el lugar que queda, o cómo va internet y cuánto se está enviando.
+- **Ajustar nivel**, **Controles** (también tocando el valor de la ganancia: medidores de consola y
+  grabación, ganancia fina, limitador, Desconectar), la última toma o video y la **Transmisión**
+  están a un toque antes de empezar. El engranaje abre Ajustes.
+- Los avisos aparecen solos sobre el nivel.
+- Mientras se graba video o se transmite, la pantalla no gira: la orientación queda fija al empezar.
+- Sin nada conectado se ve cómo conectar la consola y lo que quedó de antes.
 
 ## Transmitir
 
@@ -68,7 +83,7 @@ Con una cuenta de Apple gratuita la app vence a los 7 días. Un script la renuev
 | `Grabacion/RecorderModel.swift` | Estado, llamadas, desconexiones, segundo plano y última toma |
 | `Grabacion/Camera.swift`, `VideoRecorder.swift`, `VideoModel.swift` | Cámara, archivo de video y guardado en Fotos |
 | `Grabacion/Live.swift`, `LiveModel.swift` | Transmisión (con [HaishinKit](https://github.com/HaishinKit/HaishinKit.swift) 2.3.3), reconexión y clave |
-| `Grabacion/RecorderView.swift`, `LiveViews.swift`, `SettingsView.swift`, `Theme.swift` | Pantallas |
+| `Grabacion/RecorderView.swift`, `ViewfinderView.swift`, `Orientation.swift`, `LiveViews.swift`, `SettingsView.swift`, `Theme.swift` | Pantallas |
 
 ## Límites
 
