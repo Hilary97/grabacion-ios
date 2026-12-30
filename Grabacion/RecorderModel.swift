@@ -98,7 +98,8 @@ final class RecorderModel {
     private(set) var takes: [Take] = []
     /// The one of `takes` that is open in the list: what plays or is deleted.
     private(set) var take: Take?
-    private(set) var deleteFailed = false
+    /// Why the open take could not be deleted or renamed.
+    private(set) var takeProblem: String?
     private(set) var playing = false
     private(set) var previewSeconds = 0.0
     private(set) var previewFailed = false
@@ -559,7 +560,7 @@ final class RecorderModel {
         takes.insert(finished, at: 0)
         take = finished
         previewFailed = false
-        deleteFailed = false
+        takeProblem = nil
         previewSeconds = 0
         live.recordedSeconds = finished.seconds
         recordHint = switch reason {
@@ -678,12 +679,25 @@ final class RecorderModel {
         take = next
     }
 
+    func rename(_ target: Take, to title: String) {
+        guard !recording, target == take, let index = takes.firstIndex(of: target) else { return }
+        do {
+            let renamed = try renameTake(target, to: title)
+            takes[index] = renamed
+            take = renamed
+            takeProblem = nil
+        } catch {
+            log.error("rename take: \(error)")
+            takeProblem = "No se pudo cambiar el nombre."
+        }
+    }
+
     /// Deletes the take for good.
     func deleteTake(_ target: Take) {
         guard !recording, target == take else { return }
         stopPreview(reconnect: true)
         guard remove(target.url) else {
-            deleteFailed = true
+            takeProblem = "No se pudo borrar la grabación."
             return
         }
         takes.removeAll { $0 == target }
@@ -696,7 +710,7 @@ final class RecorderModel {
         take = nil
         previewSeconds = 0
         previewFailed = false
-        deleteFailed = false
+        takeProblem = nil
     }
 
     func seekPreview(_ seconds: Double) {

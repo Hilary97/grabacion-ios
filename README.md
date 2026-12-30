@@ -91,6 +91,7 @@ Con una cuenta de Apple gratuita la app vence a los 7 días. Un script la renuev
 - WAV admite hasta 4 GB: unas 6 h en 16-bit y 4 h en 24-bit, estéreo a 48 kHz.
 - Las tomas de audio quedan en **Grabaciones** hasta que las borres. Están dentro de la app y sin copia
   de seguridad: si la desinstalás se pierden, así que guardá o compartí las que te importen.
+- **Cambiar nombre** renombra el archivo: las copias que guardes o compartas después llevan ese nombre.
 - Cerrar la app desde el selector termina la toma. Queda guardada y aparece al volver a abrir.
 - El video no tiene límite de duración salvo el espacio libre. La orientación queda fija al empezar.
 - Si la app se cierra mientras graba video, se pierden a lo sumo los últimos segundos.

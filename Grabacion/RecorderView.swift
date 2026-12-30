@@ -426,7 +426,8 @@ private struct TakesSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 Button { model.openTake(take) } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(takeDateText(take.url.lastPathComponent)).fontWeight(.semibold).monospacedDigit()
+                        Text(take.heading).fontWeight(.semibold).monospacedDigit()
+                        if take.title != nil { Hint(take.dateText) }
                         Hint(take.summary)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -450,6 +451,8 @@ private struct OpenTake: View {
     @Binding var saved: Take?
     @State private var exporting = false
     @State private var confirming = false
+    @State private var naming = false
+    @State private var name = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -466,12 +469,17 @@ private struct OpenTake: View {
                 ShareLink("Compartir", item: take.url).labelStyle(.titleOnly).buttonStyle(.pad(.primary, fill: true))
             }
             HStack(spacing: 8) {
+                Button("Cambiar nombre") {
+                    name = take.title ?? ""
+                    naming = true
+                }
+                .buttonStyle(.pad(fill: true))
                 Button("Guardar") { exporting = true }.buttonStyle(.pad(fill: true))
-                Button("Borrar") { confirming = true }.buttonStyle(.pad(fill: true))
             }
+            Button("Borrar") { confirming = true }.buttonStyle(.pad(fill: true))
             Group {
                 if model.previewFailed { Warning("No se pudo reproducir la toma.") }
-                if model.deleteFailed { Warning("No se pudo borrar la grabación.") }
+                if let problem = model.takeProblem { Warning(problem) }
                 if saved == take { Hint("Guardada en Archivos.") }
             }
             .lineLimit(nil)
@@ -481,11 +489,16 @@ private struct OpenTake: View {
         .sheet(isPresented: $exporting) {
             ExportPicker(url: take.url) { saved = take }.ignoresSafeArea()
         }
+        .alert("Nombre de la canción", isPresented: $naming) {
+            TextField("Nombre", text: $name)
+            Button("Aceptar") { model.rename(take, to: name) }.disabled(cleanTitle(name).isEmpty)
+            Button("Cancelar", role: .cancel) {}
+        }
         .alert("¿Borrar esta grabación?", isPresented: $confirming) {
             Button("Borrar", role: .destructive) { model.deleteTake(take) }
             Button("Cancelar", role: .cancel) {}
         } message: {
-            Text("\(takeDateText(take.url.lastPathComponent)), \(timeText(take.seconds)). No se puede deshacer. "
+            Text("\(take.heading), \(timeText(take.seconds)). No se puede deshacer. "
                 + "Las copias que ya guardaste o compartiste no se borran.")
         }
     }

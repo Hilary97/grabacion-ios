@@ -59,10 +59,71 @@ private func record(_ name: String, in folder: URL, frames: Int, written: TimeIn
     }
 }
 
-@Test func readsTheDateFromTheName() {
-    #expect(takeDateText("grabacion-20261227-235910.wav") == "27/12/2026, 23:59")
-    #expect(takeDateText("grabacion-20261227-235910-2.wav") == "27/12/2026, 23:59")
-    #expect(takeDateText("otra.wav") == "otra.wav")
+private func restored(_ name: String, in folder: URL, frames: Int = 1) throws -> Take {
+    try #require(try restoreTake(try record(name, in: folder, frames: frames, written: 1000)))
+}
+
+@Test func readsTheDateFromTheName() throws {
+    try withFolder { folder in
+        for name in ["grabacion-20261227-235910.wav", "grabacion-20261227-235910-2.wav"] {
+            let take = try restored(name, in: folder)
+            #expect(take.dateText == "27/12/2026, 23:59")
+            #expect(take.title == nil)
+            #expect(take.heading == "27/12/2026, 23:59")
+        }
+    }
+}
+
+@Test func renamingKeepsTheAudioTheDateAndThePlace() throws {
+    try withFolder { folder in
+        let original = try restored("grabacion-20261227-235928.wav", in: folder, frames: 4)
+        let audio = try Data(contentsOf: original.url)
+        let created = try #require(Calendar.current.date(
+            from: DateComponents(year: 2026, month: 12, day: 27, hour: 23, minute: 59)))
+        try FileManager.default.setAttributes([.creationDate: created, .modificationDate: created + 90],
+                                              ofItemAtPath: original.url.path)
+        let newer = try record("newer.wav", in: folder, frames: 1, written: created.timeIntervalSince1970 + 200)
+
+        let renamed = try renameTake(original, to: " Zamba de mi esperanza ")
+        #expect(renamed.url.lastPathComponent == "Zamba de mi esperanza.wav")
+        #expect(renamed.title == "Zamba de mi esperanza")
+        #expect(renamed.heading == "Zamba de mi esperanza")
+        #expect(renamed.dateText == "27/12/2026, 23:59")
+        #expect(!FileManager.default.fileExists(atPath: original.url.path))
+        #expect(try Data(contentsOf: renamed.url) == audio)
+        #expect(restoreTakes([renamed.url, newer]).map(\.url) == [newer, renamed.url])
+    }
+}
+
+@Test func renamingNeverReplacesAnotherTake() throws {
+    try withFolder { folder in
+        let first = try renameTake(try restored("a.wav", in: folder, frames: 1), to: "Tema")
+        let second = try renameTake(try restored("b.wav", in: folder, frames: 2), to: "Tema")
+        #expect([first, second].map(\.url.lastPathComponent) == ["Tema.wav", "Tema 2.wav"])
+        #expect(try restoreTake(first.url)?.frames == 1)
+        #expect(try restoreTake(second.url)?.frames == 2)
+        #expect(try renameTake(first, to: "Tema") == first)
+    }
+}
+
+@Test func aFailedRenameLeavesTheTakeAsItWas() throws {
+    try withFolder { folder in
+        let take = try restored("a.wav", in: folder)
+        #expect(throws: (any Error).self) { try renameTake(take, to: "  ") }
+        #expect(FileManager.default.fileExists(atPath: take.url.path))
+        try FileManager.default.removeItem(at: take.url)
+        #expect(throws: (any Error).self) { try renameTake(take, to: "Tema") }
+        #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "Tema.wav").path))
+    }
+}
+
+@Test func titlesBecomeValidFileNames() {
+    #expect(cleanTitle("AC/DC - T.N.T.") == "AC-DC - T.N.T")
+    #expect(cleanTitle("¿Qué será,\nserá") == "¿Qué será, será")
+    #expect(cleanTitle("..tema.WAV") == "tema")
+    #expect(cleanTitle(" . ") == "")
+    #expect(cleanTitle(String(repeating: "ñ", count: 300)) == String(repeating: "ñ", count: 100))
+    #expect(cleanTitle(String(repeating: "🎸", count: 80)) == String(repeating: "🎸", count: 50))
 }
 
 @Test func countsTheTakesAndTheSpaceTheyUse() {
