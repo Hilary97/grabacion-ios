@@ -23,7 +23,7 @@ de la versión web, que viven en `~/Apps-web/app-grabacion`.
 - Arriba: **Listo**, **Grabando**, **En vivo**, **Conectando**, **Reconectando** o **En pausa**, y a la
   derecha los MB ya escritos y el lugar que queda, o cómo va internet y cuánto se está enviando.
 - **Ajustar nivel**, **Controles** (también tocando el valor de la ganancia: medidores de consola y
-  grabación, ganancia fina, limitador, Desconectar), la última toma o video y la **Transmisión**
+  grabación, ganancia fina, limitador, Desconectar), **Grabaciones**, el último video y la **Transmisión**
   están a un toque antes de empezar. El engranaje abre Ajustes.
 - Los avisos aparecen solos sobre el nivel.
 - Mientras se graba video o se transmite, la pantalla no gira: la orientación queda fija al empezar.
@@ -80,7 +80,7 @@ Con una cuenta de Apple gratuita la app vence a los 7 días. Un script la renuev
 | --- | --- |
 | `GrabacionKit/` | Medición, ganancia, limitador, WAV, diagnóstico y textos. Sin UI ni AVFoundation |
 | `Grabacion/Capture.swift` | Sesión de audio, entrada elegida, verificación de ruta y escritura de la toma |
-| `Grabacion/RecorderModel.swift` | Estado, llamadas, desconexiones, segundo plano y última toma |
+| `Grabacion/RecorderModel.swift` | Estado, llamadas, desconexiones, segundo plano y lista de tomas |
 | `Grabacion/Camera.swift`, `VideoRecorder.swift`, `VideoModel.swift` | Cámara, archivo de video y guardado en Fotos |
 | `Grabacion/Live.swift`, `LiveModel.swift` | Transmisión (con [HaishinKit](https://github.com/HaishinKit/HaishinKit.swift) 2.3.3), reconexión y clave |
 | `Grabacion/RecorderView.swift`, `ViewfinderView.swift`, `Orientation.swift`, `LiveViews.swift`, `SettingsView.swift`, `Theme.swift` | Pantallas |
@@ -89,7 +89,8 @@ Con una cuenta de Apple gratuita la app vence a los 7 días. Un script la renuev
 
 - De una consola multicanal graba solo los canales 1 y 2.
 - WAV admite hasta 4 GB: unas 6 h en 16-bit y 4 h en 24-bit, estéreo a 48 kHz.
-- Solo se conserva la última toma: guardala o compartila antes de grabar otra.
+- Las tomas de audio quedan en **Grabaciones** hasta que las borres. Están dentro de la app y sin copia
+  de seguridad: si la desinstalás se pierden, así que guardá o compartí las que te importen.
 - Cerrar la app desde el selector termina la toma. Queda guardada y aparece al volver a abrir.
 - El video no tiene límite de duración salvo el espacio libre. La orientación queda fija al empezar.
 - Si la app se cierra mientras graba video, se pierden a lo sumo los últimos segundos.

@@ -1,6 +1,6 @@
 import Foundation
 
-private let headerBytes = 44
+let headerBytes = 44
 /// WAV stores its size in 32 bits: 4 GB, over 4 hours of 24-bit stereo at 48 kHz.
 private let maxDataBytes = Int(UInt32.max) - 36
 
@@ -115,9 +115,12 @@ public func restoreTake(_ url: URL) throws -> Take? {
     guard frames > 0 else { return nil }
     let dataSize = frames * format.bytesPerFrame
     if number(40, 4) != dataSize {
+        let written = try FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]
         try handle.truncate(atOffset: UInt64(headerBytes + dataSize))
         try handle.seek(toOffset: 0)
         try handle.write(contentsOf: format.header(dataSize: dataSize))
+        // A repair must not make an old take look like the newest one.
+        if let written { try? FileManager.default.setAttributes([.modificationDate: written], ofItemAtPath: url.path) }
     }
     return Take(url: url, frames: frames, format: format)
 }

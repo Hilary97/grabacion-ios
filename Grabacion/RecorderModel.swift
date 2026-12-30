@@ -94,7 +94,11 @@ final class RecorderModel {
     private(set) var idleRoom: Double?
     /// Longest take that fits in the free space, set when it starts.
     private(set) var maxSeconds = 0.0
+    /// Every take kept in the app, newest first.
+    private(set) var takes: [Take] = []
+    /// The one of `takes` that is open in the list: what plays or is deleted.
     private(set) var take: Take?
+    private(set) var deleteFailed = false
     private(set) var playing = false
     private(set) var previewSeconds = 0.0
     private(set) var previewFailed = false
@@ -139,7 +143,7 @@ final class RecorderModel {
         broadcast.onEnd = { [weak self] in self?.stopBroadcast() }
         // Listed before any recording can start, so it never touches a file being written.
         let files = savedFiles()
-        Task { await restoreLastTake(files) }
+        Task { await restoreAll(files) }
     }
 
     // MARK: - Input
@@ -552,10 +556,10 @@ final class RecorderModel {
             recordHint = "La toma quedó vacía y no se guardó."
             return
         }
-        // Like the web app, only the last take is kept.
-        for url in savedFiles() where url.lastPathComponent != finished.url.lastPathComponent { remove(url) }
+        takes.insert(finished, at: 0)
         take = finished
         previewFailed = false
+        deleteFailed = false
         previewSeconds = 0
         live.recordedSeconds = finished.seconds
         recordHint = switch reason {
@@ -638,7 +642,7 @@ final class RecorderModel {
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
-    // MARK: - Last take
+    // MARK: - Takes
 
     private func savedFiles() -> [URL] {
         do {
@@ -649,27 +653,50 @@ final class RecorderModel {
         }
     }
 
-    private func remove(_ url: URL) {
+    @discardableResult
+    private func remove(_ url: URL) -> Bool {
         do {
             try FileManager.default.removeItem(at: url)
         } catch {
             log.error("remove take: \(error)")
         }
+        return !FileManager.default.fileExists(atPath: url.path)
     }
 
-    /// The take survives iOS closing the app, even while recording.
-    private func restoreLastTake(_ files: [URL]) async {
-        let last = await Task.detached { () -> Take? in
-            for url in newestFirst(files) {
-                do {
-                    if let take = try restoreTake(url) { return take }
-                } catch {
-                    log.error("restore \(url.lastPathComponent): \(error)")
-                }
-            }
-            return nil
+    /// The takes survive iOS closing the app, even while recording.
+    private func restoreAll(_ files: [URL]) async {
+        let restored = await Task.detached {
+            restoreTakes(files) { url, error in log.error("restore \(url.lastPathComponent): \(error)") }
         }.value
-        if take == nil, !recording { take = last }
+        takes += restored // one finished meanwhile is newer
+        if take == nil, !recording { take = takes.first }
+    }
+
+    func openTake(_ next: Take) {
+        guard !recording, next != take else { return }
+        closeOpenTake()
+        take = next
+    }
+
+    /// Deletes the take for good.
+    func deleteTake(_ target: Take) {
+        guard !recording, target == take else { return }
+        stopPreview(reconnect: true)
+        guard remove(target.url) else {
+            deleteFailed = true
+            return
+        }
+        takes.removeAll { $0 == target }
+        closeOpenTake()
+        updateRoom()
+    }
+
+    private func closeOpenTake() {
+        stopPreview(reconnect: true)
+        take = nil
+        previewSeconds = 0
+        previewFailed = false
+        deleteFailed = false
     }
 
     func seekPreview(_ seconds: Double) {

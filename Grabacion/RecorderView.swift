@@ -21,7 +21,7 @@ struct RecorderView: View {
         // Not a Group: its modifiers would start over each time the content changes.
         ZStack {
             if model.connection == .on || model.busy {
-                ViewfinderView(model: model, saved: saved) { panel = $0 }
+                ViewfinderView(model: model) { panel = $0 }
             } else {
                 setup
             }
@@ -50,9 +50,7 @@ struct RecorderView: View {
         case .settings: SettingsView(model: model)
         case .controls: PanelSheet(title: "Controles") { ControlsPanel(model: model) }
         case .take:
-            PanelSheet(title: "Audio") {
-                if let take = model.take { TakeBlock(model: model, take: take, saved: $saved) }
-            }
+            PanelSheet(title: "Grabaciones") { TakesSection(model: model, saved: $saved) }
         case .video:
             PanelSheet(title: "Video") {
                 if let file = model.video.last { VideoSection(model: model, file: file) }
@@ -78,7 +76,10 @@ struct RecorderView: View {
                     SourceSection(model: model)
                     switch model.mode {
                     case .audio:
-                        if let take = model.take { TakeBlock(model: model, take: take, saved: $saved) }
+                        if !model.takes.isEmpty {
+                            Text("Grabaciones").font(.headline)
+                            TakesSection(model: model, saved: $saved)
+                        }
                     case .video:
                         PreviewSection(model: model)
                         if let file = model.video.last { VideoSection(model: model, file: file) }
@@ -411,30 +412,47 @@ private struct VideoSection: View {
     }
 }
 
-private struct TakeBlock: View {
+/// Every take in the app, newest first. The open one can be played, saved, shared or deleted.
+private struct TakesSection: View {
+    let model: RecorderModel
+    @Binding var saved: Take?
+
+    var body: some View {
+        Hint(model.takes.isEmpty
+            ? "No hay grabaciones en la app."
+            : libraryText(count: model.takes.count, bytes: model.takes.reduce(0) { $0 + $1.bytes }))
+        ForEach(model.takes, id: \.url) { take in
+            let open = take == model.take
+            VStack(alignment: .leading, spacing: 10) {
+                Button { model.openTake(take) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(takeDateText(take.url.lastPathComponent)).fontWeight(.semibold).monospacedDigit()
+                        Hint(take.summary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(open ? .isSelected : [])
+                if open { OpenTake(model: model, take: take, saved: $saved) }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(open ? Color.well : Color.padFill, in: .rect(cornerRadius: 6))
+            .disabled(model.recording)
+        }
+    }
+}
+
+private struct OpenTake: View {
     let model: RecorderModel
     let take: Take
     @Binding var saved: Take?
     @State private var exporting = false
-
-    var body: some View {
-        TakeSection(model: model, take: take, saved: saved == take) { exporting = true }
-            .sheet(isPresented: $exporting) {
-                ExportPicker(url: take.url) { saved = take }.ignoresSafeArea()
-            }
-    }
-}
-
-private struct TakeSection: View {
-    let model: RecorderModel
-    let take: Take
-    let saved: Bool
-    let onSave: () -> Void
+    @State private var confirming = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Última toma").font(.headline)
-            Hint(take.summary)
             HStack(spacing: 12) {
                 Slider(
                     value: Binding(get: { min(model.previewSeconds, take.seconds) }, set: { model.seekPreview($0) }),
@@ -445,15 +463,31 @@ private struct TakeSection: View {
             HStack(spacing: 8) {
                 Button(model.playing ? "Parar" : "Escuchar") { model.togglePreview() }.buttonStyle(.pad(fill: true))
                     .disabled(model.connection == .connecting)
-                Button("Guardar", action: onSave).buttonStyle(.pad(fill: true))
                 ShareLink("Compartir", item: take.url).labelStyle(.titleOnly).buttonStyle(.pad(.primary, fill: true))
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            if model.previewFailed { Warning("No se pudo reproducir la toma.") }
-            Hint(saved ? "Guardada en Archivos." : "Guardala o compartila antes de grabar otra: la próxima toma la reemplaza.")
+            HStack(spacing: 8) {
+                Button("Guardar") { exporting = true }.buttonStyle(.pad(fill: true))
+                Button("Borrar") { confirming = true }.buttonStyle(.pad(fill: true))
+            }
+            Group {
+                if model.previewFailed { Warning("No se pudo reproducir la toma.") }
+                if model.deleteFailed { Warning("No se pudo borrar la grabación.") }
+                if saved == take { Hint("Guardada en Archivos.") }
+            }
+            .lineLimit(nil)
         }
-        .disabled(model.recording)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .sheet(isPresented: $exporting) {
+            ExportPicker(url: take.url) { saved = take }.ignoresSafeArea()
+        }
+        .alert("¿Borrar esta grabación?", isPresented: $confirming) {
+            Button("Borrar", role: .destructive) { model.deleteTake(take) }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("\(takeDateText(take.url.lastPathComponent)), \(timeText(take.seconds)). No se puede deshacer. "
+                + "Las copias que ya guardaste o compartiste no se borran.")
+        }
     }
 }
 

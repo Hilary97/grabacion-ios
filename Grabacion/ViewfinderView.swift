@@ -4,8 +4,6 @@ import SwiftUI
 /// The screen while there is something to watch: the picture or the sound, with the controls over it.
 struct ViewfinderView: View {
     let model: RecorderModel
-    /// The take already exported to Files.
-    let saved: Take?
     let open: (Panel) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -235,7 +233,7 @@ struct ViewfinderView: View {
             Button("Controles") { open(.controls) }.buttonStyle(.pad(fill: true))
             switch model.mode {
             case .audio:
-                if model.take != nil { Button("Última toma") { open(.take) }.buttonStyle(.pad(fill: true)) }
+                if !model.takes.isEmpty { Button("Grabaciones") { open(.take) }.buttonStyle(.pad(fill: true)) }
             case .video:
                 if model.video.last != nil { Button("Último video") { open(.video) }.buttonStyle(.pad(fill: true)) }
             case .live:
@@ -282,11 +280,7 @@ struct ViewfinderView: View {
         var list: [String] = []
         if !model.busy, let measure = model.measureNotice { list.append(measure) }
         switch model.mode {
-        case .audio:
-            if !model.recording, let take = model.take, take != saved {
-                list.append("Guardala o compartila antes de grabar otra: la próxima toma la reemplaza.")
-            }
-        case .video: break
+        case .audio, .video: break
         case .live:
             if model.broadcast.active {
                 if warnings.isEmpty, model.broadcast.status?.weak != true { list.append("Dejá la pantalla prendida y la app adelante.") }

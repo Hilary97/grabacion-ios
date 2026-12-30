@@ -2,7 +2,7 @@ import Foundation
 
 private let locale = Locale(identifier: "es_UY")
 
-private func oneDecimal(_ value: Double) -> String { String(format: "%.1f", locale: locale, value) }
+func oneDecimal(_ value: Double) -> String { String(format: "%.1f", locale: locale, value) }
 
 public func gainText(_ db: Double) -> String { "\(db < 0 ? "−" : "+")\(oneDecimal(abs(db))) dB" }
 
